@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kigali Directory — Find Local Businesses</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #2563EB;
+    --primary-dark: #1D4ED8;
+    --accent: #F59E0B;
+    --bg-body: #F3F4F6;
+    --bg-card: #FFFFFF;
+    --text-main: #111827;
+    --text-light: #6B7280;
+    --whatsapp: #25D366;
+    --success: #10B981;
+    --danger: #EF4444;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: var(--bg-body); color: var(--text-main); }
+
+  /* Header */
+  header { background: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+  .logo { font-size: 22px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+  .logo span { font-size: 12px; background: #DBEAFE; color: var(--primary); padding: 3px 8px; border-radius: 20px; font-weight: 600; }
+  .btn { padding: 10px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 14px; cursor: pointer; border: none; transition: 0.2s; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: white; border: 2px solid var(--primary); color: var(--primary); }
+  .btn-outline:hover { background: var(--primary); color: white; }
+
+  /* Hero & Search */
+  .hero { background: linear-gradient(135deg, var(--primary), #1E3A8A); color: white; padding: 50px 20px; text-align: center; }
+  .hero h1 { font-size: 32px; margin-bottom: 10px; }
+  .hero p { font-size: 16px; opacity: 0.9; margin-bottom: 25px; }
+  .search-container { max-width: 650px; margin: -25px auto 0; padding: 0 20px; position: relative; z-index: 10; }
+  .search-box { display: flex; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; }
+  .search-box input { flex: 1; padding: 16px 20px; border: none; outline: none; font-size: 16px; }
+  .search-box button { background: var(--primary); color: white; border: none; padding: 0 25px; cursor: pointer; font-size: 16px; font-weight: 600; }
+
+  /* Main Layout */
+  .main-container { max-width: 1200px; margin: 40px auto; padding: 0 20px; display: flex; gap: 30px; }
+
+  /* Sidebar */
+  .sidebar { width: 250px; flex-shrink: 0; }
+  .filter-box { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+  .filter-box h3 { font-size: 16px; margin-bottom: 15px; border-bottom: 2px solid var(--bg-body); padding-bottom: 10px; }
+  .category-list { list-style: none; }
+  .category-list li { margin-bottom: 8px; }
+  .category-list a { text-decoration: none; color: var(--text-light); font-size: 14px; display: block; padding: 8px 12px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+  .category-list a:hover, .category-list a.active { background: #EBF4FF; color: var(--primary); font-weight: 600; }
+
+  /* Directory Grid */
+  .directory-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; align-content: start; }
+  
+  .biz-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); transition: 0.3s; display: flex; flex-direction: column; border: 2px solid transparent; position: relative; }
+  .biz-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+  
+  /* Featured Styling */
+  .biz-card.featured { border-color: var(--accent); background: #FFFBEB; }
+  .featured-badge { position: absolute; top: -12px; right: 20px; background: var(--accent); color: #111827; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; }
+
+  .biz-header { display: flex; gap: 15px; margin-bottom: 15px; }
+  .biz-icon { width: 50px; height: 50px; border-radius: 10px; background: #E0E7FF; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .biz-title h3 { font-size: 18px; margin-bottom: 4px; }
+  .biz-title .category { font-size: 12px; color: var(--text-light); background: var(--bg-body); padding: 2px 8px; border-radius: 10px; display: inline-block; }
+  
+  .biz-details { font-size: 14px; color: var(--text-light); margin-bottom: 20px; flex-grow: 1; }
+  .biz-details p { margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .biz-details i { color: var(--primary); width: 16px; text-align: center; }
+  
+  .open-status { font-size: 12px; font-weight: 600; color: var(--success); display: flex; align-items: center; gap: 5px; margin-bottom: 15px; }
+  .open-status.closed { color: var(--danger); }
+
+  .biz-actions { display: flex; gap: 10px; margin-top: auto; }
+  .biz-actions a { flex: 1; text-align: center; padding: 10px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .action-call { background: var(--bg-body); color: var(--text-main); }
+  .action-call:hover { background: #E5E7EB; }
+  .action-wa { background: var(--whatsapp); color: white; }
+  .action-wa:hover { background: #1DA851; }
+
+  .claim-btn { display: block; text-align: center; margin-top: 15px; font-size: 12px; color: var(--text-light); text-decoration: none; }
+  .claim-btn:hover { color: var(--primary); text-decoration: underline; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+  .modal-overlay.active { display: flex; }
+  .modal-box { background: white; border-radius: 12px; padding: 30px; width: 100%; max-width: 500px; position: relative; max-height: 90vh; overflow-y: auto; }
+  .close-btn { position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-light); }
+  .modal-box h2 { font-size: 22px; margin-bottom: 10px; color: var(--primary); }
+  .modal-box p { font-size: 14px; color: var(--text-light); margin-bottom: 20px; }
+  
+  .form-group { margin-bottom: 15px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; font-family: inherit; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .submit-btn { width: 100%; padding: 14px; background: var(--whatsapp); color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+
+  @media (max-width: 800px) {
+    .main-container { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .category-list { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 10px; }
+    .category-list li { margin-bottom: 0; }
+    .category-list a { white-space: nowrap; }
+    header .btn-outline { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo"><i class="fas fa-map-marker-alt"></i> Kigali Directory <span>by Boneka</span></div>
+    <div>
+      <button class="btn btn-outline" onclick="openModal()">List Your Business</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Find Trusted Businesses in Kigali</h1>
+    <p>Search for pharmacies, restaurants, salons, and more.</p>
+  </section>
+
+  <!-- Search -->
+  <div class="search-container">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search by business name or service...">
+      <button onclick="searchDirectory()"><i class="fas fa-search"></i></button>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="main-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="filter-box">
+        <h3>Categories</h3>
+        <ul class="category-list" id="categoryList">
+          <li><a href="#" class="active" onclick="filterCategory('All', this)">All Categories</a></li>
+          <li><a href="#" onclick="filterCategory('Pharmacy', this)">Pharmacies</a></li>
+          <li><a href="#" onclick="filterCategory('Restaurant', this)">Restaurants</a></li>
+          <li><a href="#" onclick="filterCategory('Salon', this)">Salons & Spa</a></li>
+          <li><a href="#" onclick="filterCategory('Tech', this)">Tech & Repairs</a></li>
+          <li><a href="#" onclick="filterCategory('Supermarket', this)">Supermarkets</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Directory Grid -->
+    <main class="directory-grid" id="directoryGrid"></main>
+  </div>
+
+  <!-- Modal Form -->
+  <div class="modal-overlay" id="listModal">
+    <div class="modal-box">
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+      <h2>List Your Business</h2>
+      <p>Fill this form to get your business added. We will contact you on WhatsApp to confirm and get you online.</p>
+      
+      <form id="listForm" onsubmit="submitBusiness(event)">
+        <div class="form-group">
+          <label>Business Name *</label>
+          <input type="text" id="bizName" required placeholder="e.g. Kigali Bakery">
+        </div>
+        
+        <div class="form-group">
+          <label>Owner Name (Optional)</label>
+          <input type="text" id="ownerName" placeholder="e.g. Jean Paul">
+        </div>
+
+        <div class="form-group">
+          <label>WhatsApp Number *</label>
+          <input type="text" id="bizPhone" required placeholder="e.g. 0788123456">
+        </div>
+
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="bizCategory" required>
+            <option value="">Select Category...</option>
+            <option value="Pharmacy">Pharmacy</option>
+            <option value="Restaurant">Restaurant</option>
+            <option value="Salon">Salon & Spa</option>
+            <option value="Tech">Tech & Repairs</option>
+            <option value="Supermarket">Supermarket</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Location / Neighborhood *</label>
+          <input type="text" id="bizAddress" required placeholder="e.g. Kacyiru, Kigali">
+        </div>
+
+        <div class="form-group">
+          <label>Short Description (What do you sell?) *</label>
+          <textarea id="bizDesc" required placeholder="e.g. Fresh cakes, bread, and pastries baked daily."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Do you have a website?</label>
+          <select id="hasWebsite">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Interested in a ⭐ "Featured" listing (Top of page)?</label>
+          <select id="wantsFeatured">
+            <option value="Yes">Yes, tell me the price</option>
+            <option value="No">Not right now</option>
+          </select>
+        </div>
+
+        <button type="submit" class="submit-btn"><i class="fab fa-whatsapp"></i> Submit via WhatsApp</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Admin WhatsApp Number
+    const ADMIN_WA = "250788772772"; 
+
+    // Database
+    const businesses = [
+      { id: 1, name: "Boneka Pharmacy", category: "Pharmacy", desc: "Quality medicine and health checks.", address: "Nyarugenge, Kigali", phone: "250787517121", featured: true, open: true },
+      { id: 2, name: "Boneka Restaurant", category: "Restaurant", desc: "African, European & Indian cuisine.", address: "Kacyiru, Kigali", phone: "250788772772", featured: true, open: true },
+      { id: 3, name: "Glow Salon", category: "Salon", desc: "Haircuts, braiding, and spa treatments.", address: "Remera, Kigali", phone: "250788111222", featured: false, open: true },
+      { id: 4, name: "Kigali Tech Hub", category: "Tech", desc: "Laptop and phone repairs.", address: "Kicukiro, Kigali", phone: "250788111333", featured: false, open: false },
+      { id: 5, name: "Simba Supermarket", category: "Supermarket", desc: "Groceries, electronics, and home goods.", address: "City Center, Kigali", phone: "250788555666", featured: false, open: true }
+    ];
+
+    let currentData = [...businesses];
+
+    function renderDirectory(data) {
+      const grid = document.getElementById('directoryGrid');
+      grid.innerHTML = '';
+
+      if (data.length === 0) {
+        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-light); padding: 40px;">No businesses found. Try a different search.</p>';
+        return;
+      }
+
+      // Sort Featured First
+      data.sort((a, b) => b.featured - a.featured);
+
+      data.forEach(biz => {
+        const card = document.createElement('div');
+        card.className = `biz-card ${biz.featured ? 'featured' : ''}`;
+        
+        card.innerHTML = `
+          ${biz.featured ? '<div class="featured-badge">⭐ Featured</div>' : ''}
+          <div class="biz-header">
+            <div class="biz-icon"><i class="fas ${getIcon(biz.category)}"></i></div>
+            <div class="biz-title">
+              <h3>${biz.name}</h3>
+              <span class="category">${biz.category}</span>
+            </div>
+          </div>
+          <div class="biz-details">
+            <p><i class="fas fa-map-marker-alt"></i> ${biz.address}</p>
+            <p><i class="fas fa-info-circle"></i> ${biz.desc}</p>
+          </div>
+          <div class="open-status ${biz.open ? '' : 'closed'}">
+            <i class="fas fa-circle" style="font-size: 8px;"></i> ${biz.open ? 'Open Now' : 'Closed'}
+          </div>
+          <div class="biz-actions">
+            <a href="tel:+${biz.phone}" class="action-call"><i class="fas fa-phone"></i> Call</a>
+            <a href="https://wa.me/${biz.phone}?text=Hello%20${biz.name},%20I%20found%20you%20on%20Kigali%20Directory" target="_blank" class="action-wa"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+          </div>
+          <a href="https://wa.me/${ADMIN_WA}?text=I%20want%20to%20claim%20my%20business%20listing:%20${biz.name}" target="_blank" class="claim-btn">Are you the owner? Claim this listing</a>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function getIcon(category) {
+      switch(category) {
+        case 'Pharmacy': return 'fa-pills';
+        case 'Restaurant': return 'fa-utensils';
+        case 'Salon': return 'fa-cut';
+        case 'Tech': return 'fa-laptop';
+        case 'Supermarket': return 'fa-shopping-cart';
+        default: return 'fa-store';
+      }
+    }
+
+    function filterCategory(category, element) {
+      document.querySelectorAll('.category-list a').forEach(a => a.classList.remove('active'));
+      element.classList.add('active');
+
+      if (category === 'All') {
+        currentData = [...businesses];
+      } else {
+        currentData = businesses.filter(b => b.category === category);
+      }
+      renderDirectory(currentData);
+    }
+
+    function searchDirectory() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = businesses.filter(b => 
+        b.name.toLowerCase().includes(query) || 
+        b.category.toLowerCase().includes(query) ||
+        b.desc.toLowerCase().includes(query)
+      );
+      renderDirectory(filtered);
+    }
+
+    // Modal Logic
+    function openModal() { document.getElementById('listModal').classList.add('active'); }
+    function closeModal() { document.getElementById('listModal').classList.remove('active'); }
+
+    function submitBusiness(e) {
+      e.preventDefault();
+      
+      // Get values
+      const name = document.getElementById('bizName').value;
+      const owner = document.getElementById('ownerName').value || 'Not provided';
+      const phone = document.getElementById('bizPhone').value;
+      const cat = document.getElementById('bizCategory').value;
+      const addr = document.getElementById('bizAddress').value;
+      const desc = document.getElementById('bizDesc').value;
+      const website = document.getElementById('hasWebsite').value;
+      const featured = document.getElementById('wantsFeatured').value;
+
+      // Format the WhatsApp message
+      const text = `Hello Boneka Digital! I want to list my business on Kigali Directory.%0A%0A` +
+                   `*📋 BUSINESS INFO*%0A` +
+                   `Name: ${name}%0A` +
+                   `Owner: ${owner}%0A` +
+                   `Phone: ${phone}%0A` +
+                   `Category: ${cat}%0A` +
+                   `Location: ${addr}%0A` +
+                   `Description: ${desc}%0A%0A` +
+                   `*💻 DIGITAL STATUS*%0A` +
+                   `Has Website: ${website}%0A` +
+                   `Interested in Featured: ${featured}%0A%0A` +
+                   `Please add me to the directory!`;
+
+      window.open(`https://wa.me/${ADMIN_WA}?text=${text}`, '_blank');
+      closeModal();
+    }
+
+    // Init
+    renderDirectory(businesses);
+  </script>
+</body>
+</html>
